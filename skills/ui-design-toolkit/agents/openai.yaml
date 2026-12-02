@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI Design Toolkit"
+  short_description: "Design and audit web, mobile, and desktop UI"
+  default_prompt: "Use $ui-design-toolkit to improve this interface and verify its main flow."

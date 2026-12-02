@@ -1,0 +1,30 @@
+# Visual direction
+
+Use the brief to decide what a user should notice, understand, and do, in that order. Name the concrete decisions that achieve this. For example, a monitoring dashboard can put service health and the time window on the same line, reserve warning color for actual incidents, and align comparable values by decimal place.
+
+## Choose a direction
+
+- Extract a few transferable decisions from each reference, such as type rhythm, content density, navigation model, image treatment, or feedback. Interpret them through the product’s brand and task. Make the layout and assets distinct from proprietary references unless the user owns the design or has permission to reproduce it.
+- Give each surface a focal point. A launch page might need one strong visual and a primary action. A workflow screen might need a compact toolbar and the current task in full view. A settings screen usually benefits from readable labels, short groups, and clear save behavior.
+- Ground visual character in real content. Type, composition, spacing, and image choice can carry the direction. Remove ornamental badges, numbering, duplicated headlines, and copy that repeats what the controls already communicate. Keep status and destructive-action cues clear across themes.
+- Follow existing fonts and brand assets when supplied. For a new multilingual interface, preview the real Chinese, Latin, and numeric text together. Long labels, fallback fonts, and mixed-script line breaks can change the usable width. Use a bitmap when photography or illustration carries information and select imagery with a clear purpose.
+- Keep a prototype proportionate. Use representative data and a believable success or failure branch for the core interaction. Label mock behavior at the point where fidelity matters, such as before a simulated purchase or upload.
+
+## Fit the surface to the task
+
+| Surface | Decision to make early |
+| --- | --- |
+| Landing page | Decide what evidence a new visitor needs before the primary action. Put that evidence near the claim it supports. |
+| Dashboard | Choose the comparison the audience needs to make. Give it a date range, units, and a consistent baseline, then place the breakdown beside the metric it explains. |
+| Settings or form | Make the current value and whether edits are pending, saved, or blocked easy to see. Group controls by the user’s decision. |
+| Multi-step flow | Decide what users can revise and what gets committed at each step. Preserve progress when they go back if the product supports it. |
+
+If the design calls for comparing directions, keep the task, copy, and data stable across versions. Change the composition or emphasis that the decision depends on and describe the tradeoff in terms of the actual users and their task.
+
+## Rework an existing interface
+
+Start from the user-visible defect or requested change. Observe one complete flow and locate the shared patterns that already work. Decide what to adjust first based on task friction, then use the existing tokens and component patterns to make the smallest coherent change. Use the same route, content, and viewport for a before-and-after comparison. When the brief calls for broad redesign, record which navigation, actions, data, and state behavior need to carry forward.
+
+## Use design references in implementation
+
+Open the specified frame, variant, or screenshot when accessible. Record its viewport, target theme, states, fonts, and asset assumptions. Inspect existing component boundaries before mapping the reference to code. Compare the implemented screen with the reference at its intended size and exercise the layout with the repo’s actual data at a second, relevant size. When a reference is unavailable, identify the missing input and ground any provisional decisions in the materials you can inspect.
