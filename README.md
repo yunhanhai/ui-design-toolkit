@@ -8,20 +8,39 @@ An Agent Skill for designing, prototyping, building, and reviewing web, mobile, 
 
 ## 安装
 
-通过 GitHub 安装到当前项目。请在使用代理的项目目录中运行以下命令。
+### 在本机的 Codex 对话中使用
+
+安装到当前用户后，同一台机器上的本地 Codex 项目都可以发现这个 Skill。
+
+```bash
+npx skills add yunhanhai/ui-design-toolkit --skill ui-design-toolkit --agent codex --global --copy
+```
+
+手动安装时，将完整的 `skills/ui-design-toolkit` 目录放到 `~/.agents/skills/`。Windows PowerShell 中，此目录为 `$env:USERPROFILE\.agents\skills`。如果已在 Windows 克隆本仓库，可从仓库根目录运行以下命令建立目录联接，让 Codex 直接读取本地源码。用户级目录中已经安装同名 Skill 时，沿用现有安装方式更新即可。
+
+```powershell
+$skillSource = (Resolve-Path -LiteralPath '.\skills\ui-design-toolkit').Path
+$skillRoot = Join-Path $env:USERPROFILE '.agents\skills'
+New-Item -ItemType Directory -Path $skillRoot -Force | Out-Null
+New-Item -ItemType Junction -Path (Join-Path $skillRoot 'ui-design-toolkit') -Target $skillSource
+```
+
+目录联接随本地源码更新。使用复制安装时，可以重新运行安装命令获取新版本。[Codex Skill 文档](https://developers.openai.com/codex/skills)
+
+### 只为当前项目安装
+
+在使用代理的项目目录运行以下命令。Codex 的项目级目录是 `.agents/skills/`。
 
 ```bash
 npx skills add yunhanhai/ui-design-toolkit --skill ui-design-toolkit
 ```
 
-通过 Gitee 克隆后，从本地目录安装。下例假定当前目录是使用代理的项目目录，并把镜像克隆到同一父目录。
+也可以从 Gitee 克隆到同一父目录，再从本地安装。
 
 ```bash
 git clone https://gitee.com/yunhanhai/ui-design-toolkit.git ../ui-design-toolkit
 npx skills add ../ui-design-toolkit --skill ui-design-toolkit
 ```
-
-手动安装时，复制完整的 `skills/ui-design-toolkit` 目录到代理的 Skill 目录。Codex 的项目级目录是 `.agents/skills/`。从项目打开新的会话后，可以输入 `$ui-design-toolkit` 显式调用。[Agent Skills 规范](https://agentskills.io/specification)
 
 ## 能做什么
 
@@ -34,7 +53,9 @@ npx skills add ../ui-design-toolkit --skill ui-design-toolkit
 | 交互动效 | 定义转场、手势和重复操作的行为，验证减少动态效果设置 |
 | 体验与无障碍审查 | 在实际入口复核主流程，按用户影响报告键盘、对比度、布局和反馈问题 |
 
-## 试用
+## 在新对话中使用
+
+在 Codex 中打开要设计或审查的本地项目，新建对话，输入 `$ui-design-toolkit` 和任务。若刚安装的 Skill 没出现，重启 Codex 后再试。[Codex Skill 文档](https://developers.openai.com/codex/skills)
 
 ```text
 使用 $ui-design-toolkit，为库存管理页做一个可交互原型。
@@ -43,7 +64,7 @@ npx skills add ../ui-design-toolkit --skill ui-design-toolkit
 
 ```text
 使用 $ui-design-toolkit 审查现有结账表单。
-检查键盘操作、错误提示、重试和窄屏布局，按影响列出可复现问题。
+检查键盘操作、错误提示、重试和窄屏布局，只交付可复现的问题和修复建议。
 ```
 
 Skill 随包提供六份指南。安装后的指南可离线读取，预览和验证使用项目现有的浏览器、模拟器或检查命令。[查看 SKILL.md](skills/ui-design-toolkit/SKILL.md)

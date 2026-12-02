@@ -12,10 +12,10 @@
 | State | Implementation behavior |
 | --- | --- |
 | Initial load | Reserve useful space when layout shift would interrupt scanning. Announce progress if the user needs to act or wait. |
-| Refresh with existing data | Keep usable content visible while indicating freshness or progress where it matters. |
+| Refresh or filter change | Keep usable content visible while indicating progress where it matters. If prior results stay visible during a filter change, indicate that an update is pending. Apply a response to the visible results only if it still belongs to the latest request. |
 | No data or no matches | Explain which condition applies and give an action that can resolve it, such as creating the first record or clearing filters. |
 | Invalid input | Associate the message with the field. Preserve the entry and provide a clear correction. For a long form, help users reach the first problem. |
 | Failed or interrupted request | Preserve recoverable work and expose retry or a next step when available. Use wording appropriate to the application’s actual recovery behavior. |
 | Success | Confirm the effect where the user expects to see it. Preserve a predictable next focus position when the action removes or replaces the active element. |
 
-Apply the rows that match the changed UI. A custom modal needs a name, an appropriate initial focus target, background inertness, a clear close path, and return focus to the trigger or a logical successor. For asynchronous actions, block unsafe duplicate submissions where relevant and make the outcome visible to assistive technology. Verify the normal path plus the states your change can affect.
+Apply the rows that match the changed UI. A custom modal needs a name, an appropriate initial focus target, background inertness, a clear close path, and return focus to the trigger or a logical successor. For asynchronous actions, block unsafe duplicate submissions where relevant and make the outcome visible to assistive technology. Verify the normal path and affected states, such as two rapid filter changes with the older response arriving last.

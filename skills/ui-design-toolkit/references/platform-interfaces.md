@@ -5,7 +5,7 @@ Start from the repository’s platform and navigation conventions. Preserve syst
 ## Mobile
 
 - Choose the reachable location of the primary action based on use in context. Reserve space for system bars, the keyboard, and any fixed action area. Test scrolling to the final field and tapping the primary action with the software keyboard open.
-- Use platform sizing and units. Apple’s design guidance uses 44 × 44 pt as a touch target baseline. Android guidance recommends 48 × 48 dp. For a mobile web surface, use the applicable web criteria. Measure the interactive region as well as its visible icon.
+- Measure the interactive region around the control. Apple’s Human Interface Guidelines list 44 × 44 pt as the default control size and 28 × 28 pt as the minimum for iOS and iPadOS. Android recommends touch targets of at least 48 × 48 dp. For mobile web surfaces, use the applicable web criteria.
 - Test Android Back and the relevant iOS back gesture with modals, nested navigation, and deferred edits. Give swipe, drag, and multi-touch actions a visible equivalent where users need it. Use descriptive accessibility labels and keep related touch and reading order coherent.
 - Use scalable platform text and verify an enlarged text setting. Include narrow devices, date and number formats, right-to-left layout when supported, and genuine long labels. Use a tablet or landscape pass when the app supports those orientations or form factors.
 - Provide useful outcomes for permission denial, slow or unavailable networks, and interrupted actions when the flow can encounter them. Keep feedback specific to the screen. Verify that the user can resume or recover where the underlying app supports it.
