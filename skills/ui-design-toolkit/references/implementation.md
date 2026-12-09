@@ -19,3 +19,5 @@
 | Success | Confirm the effect where the user expects to see it. Preserve a predictable next focus position when the action removes or replaces the active element. |
 
 Apply the rows that match the changed UI. A custom modal needs a name, an appropriate initial focus target, background inertness, a clear close path, and return focus to the trigger or a logical successor. For asynchronous actions, block unsafe duplicate submissions where relevant and make the outcome visible to assistive technology. Verify the normal path and affected states, such as two rapid filter changes with the older response arriving last.
+
+For component-specific behavior, consult [Components and interaction](library/components.md). It covers IME composition, comboboxes, table selection, request races, and focus after removal. For framework integration, use [Stack integration](library/stacks.md) after inspecting the installed version. For charts and metric displays, use [Data displays](library/data-views.md) to establish units, missing-data behavior, and the comparison the user needs.

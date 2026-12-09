@@ -1,6 +1,6 @@
 ---
 name: ui-design-toolkit
-description: Design, prototype, implement, redesign, or audit user-facing web, mobile, and desktop interfaces. Use for screenshot-to-UI work, responsive layouts, forms, design systems, motion, and UI accessibility. Chinese examples include 界面设计、页面改版、交互原型、响应式布局、界面审查和无障碍审查.
+description: Design, prototype, implement, redesign, or audit web, mobile, and desktop UI. Includes searchable guidance for workflows, visual decisions, components, charts, and stack integration, plus starter color tokens. Use for 界面设计、页面改版、交互原型、设计系统、响应式布局 and 无障碍审查.
 license: MIT
 ---
 
@@ -12,6 +12,7 @@ Identify the intended user, the main task, and the requested deliverable. For an
 
 | Task | Reference |
 | --- | --- |
+| Find a concrete workflow, visual, component, chart, or stack recommendation | [Retrieve design guidance](references/retrieval.md) |
 | Choose a visual direction, redesign a page, or work from a brief, screenshot, or design file | [Visual direction](references/visual-direction.md) |
 | Build or adapt web screens, forms, tables, and interactive components | [Interface implementation](references/implementation.md) |
 | Design or implement a native or hybrid mobile or desktop flow | [Platform interfaces](references/platform-interfaces.md) |
@@ -23,8 +24,8 @@ Read the references that apply to the deliverable. For example, implementing a s
 
 ## Work through the main flow
 
-1. Locate the route or screen, the path users take to reach it, and the normal preview or build command. For an existing flow, use real content or representative data and identify what counts as success. Reproduce the reported defect before making a fix when possible.
-2. For design work, decide what users see first and how they reach the next action at a relevant screen size. Use the brief, design system, and real content to resolve the hierarchy. State assumptions that materially affect the user flow or deliverable.
+1. Locate the route, the task users complete, and the normal preview or build command. Read existing tokens and design decisions. Inspect the manifest and installed versions before applying stack guidance. For a defect, reproduce it when possible and identify what counts as success.
+2. For design work, choose the screen structure from the task, such as booking, monitoring, or editing records. Use the brief, brand, and real content to decide hierarchy, density, typography, and color roles. State assumptions that materially affect the flow or deliverable. Search the bundled library when a concrete choice needs support.
 3. For implementation, reuse project navigation, tokens, and component APIs. Keep behavior outside the requested change intact. Give changed interactions appropriate input and feedback for the states they can reach.
 4. Verify the requested outcome with the project’s tools. Compare before and after under the same conditions for a visual or interaction fix. For reviews and handoffs, attach evidence to findings or acceptance criteria and identify checks still pending.
 

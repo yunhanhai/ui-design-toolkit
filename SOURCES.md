@@ -2,6 +2,8 @@
 
 数据采集于北京时间 2026 年 12 月 2 日。调研从 Skills.sh 全时榜首页出发，用 34 个关键词查找界面设计、改版、响应式、组件、设计系统、移动端、交互、动效和无障碍相关技能，筛选去重后的 2,336 条候选结果。另按 GitHub Star 查找相关仓库，补充高收藏项目和覆盖特定领域的工具。关键词包括 `frontend design`、`ui redesign`、`design systems`、`mobile design`、`motion design` 和 `accessibility`。[Skills.sh 全时榜](https://skills.sh/) · [GitHub 仓库搜索](https://github.com/search?q=design+skills+in%3Aname%2Cdescription+stars%3A%3E500&type=repositories&s=stars&o=desc)
 
+2026 年 12 月 9 日补充了对 UI/UX Pro Max 的定版比较和查询记录，并据此改进本项目的检索、设计知识和令牌交付能力。下方热度数字保留初次调研日期的统计口径。[比较与改进记录](docs/comparison-ui-ux-pro-max.md)
+
 Skills.sh 按单项 Skill 记录匿名 CLI 安装次数。同一人可以在多个项目中安装。GitHub Star 按上游仓库统计，合集与组件库使用整个仓库的 Star。表中的数字会随平台更新，网站发布项的 GitHub Star 用「—」标记。表内按用途分组。[Skills.sh 统计说明](https://skills.sh/docs)
 
 ## 通用设计、改版与原型

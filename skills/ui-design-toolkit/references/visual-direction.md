@@ -2,6 +2,8 @@
 
 Use the brief to decide what a user should notice, understand, and do, in that order. Name the concrete decisions that achieve this. For example, a monitoring dashboard can put service health and the time window on the same line, reserve warning color for actual incidents, and align comparable values by decimal place.
 
+For a new screen, identify its workflow before choosing an aesthetic. A healthcare product may need a patient booking flow, a staff queue, or a public service page. Use [Product workflows](library/workflows.md) to resolve that structure and [Visual decisions](library/visuals.md) for typography, density, color roles, and image treatment. The entries can also be searched through [Retrieve design guidance](retrieval.md).
+
 ## Choose a direction
 
 - Extract a few transferable decisions from each reference, such as type rhythm, content density, navigation model, image treatment, or feedback. Interpret them through the product’s brand and task. Make the layout and assets distinct from proprietary references unless the user owns the design or has permission to reproduce it.

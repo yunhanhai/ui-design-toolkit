@@ -1,10 +1,10 @@
 # UI Design Toolkit
 
-面向 Codex、Claude Code 和 Cursor 的 UI Skill。从设计 brief、截图或现有代码出发，完成视觉方向、交互原型、界面实现或体验审查。工作流适用于 Web、移动端和桌面应用，按任务加载所需指南。
+面向 Codex、WorkBuddy、Claude Code 和 Cursor 的 UI Skill。从设计 brief、截图或现有代码出发，完成视觉方向、交互原型、界面实现或体验审查。内置 47 个中英关键词可检索条目和三套可导出的起始配色，按任务加载指南。
 
 An Agent Skill for designing, prototyping, building, and reviewing web, mobile, and desktop interfaces. It follows the Agent Skills format and works with project files and the preview tools already available to the agent.
 
-[GitHub](https://github.com/yunhanhai/ui-design-toolkit) · [Gitee](https://gitee.com/yunhanhai/ui-design-toolkit) · [调研来源与数据](SOURCES.md)
+[GitHub](https://github.com/yunhanhai/ui-design-toolkit) · [Gitee](https://gitee.com/yunhanhai/ui-design-toolkit) · [调研来源与数据](SOURCES.md) · [与 UI/UX Pro Max 的比较](docs/comparison-ui-ux-pro-max.md)
 
 ## 安装
 
@@ -27,6 +27,19 @@ New-Item -ItemType Junction -Path (Join-Path $skillRoot 'ui-design-toolkit') -Ta
 
 目录联接随本地源码更新。使用复制安装时，可以重新运行安装命令获取新版本。[Codex Skill 文档](https://developers.openai.com/codex/skills)
 
+### 在 WorkBuddy 中使用
+
+WorkBuddy 桌面端的用户级技能目录为 `~/.workbuddy/skills/`。复制完整的 `skills/ui-design-toolkit` 目录到这里，或在 Windows 仓库根目录建立目录联接。目录联接会跟随本地源码更新。
+
+```powershell
+$skillSource = (Resolve-Path -LiteralPath '.\skills\ui-design-toolkit').Path
+$skillRoot = Join-Path $env:USERPROFILE '.workbuddy\skills'
+New-Item -ItemType Directory -Path $skillRoot -Force | Out-Null
+New-Item -ItemType Junction -Path (Join-Path $skillRoot 'ui-design-toolkit') -Target $skillSource
+```
+
+在「专家·技能·连接器 → 技能 → 已安装」中确认 `ui-design-toolkit` 已启用，新对话中输入「请使用 ui-design-toolkit 技能……」。已有同名入口时，按原安装方式更新。[WorkBuddy 技能文档](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)
+
 ### 只为当前项目安装
 
 在使用代理的项目目录运行以下命令。Codex 的项目级目录是 `.agents/skills/`。
@@ -46,10 +59,11 @@ npx skills add ../ui-design-toolkit --skill ui-design-toolkit
 
 | 工作流 | 可用于 |
 | --- | --- |
-| 视觉设计与原型 | 根据 brief 或参考图确定视觉层级、内容和主操作，完成首屏或可交互原型 |
-| 界面实现 | 沿用项目组件与主题，实现响应式布局、表单、数据表和加载、空态、错误态 |
+| 设计检索 | 用中英关键词查找任务结构、视觉决策、组件行为、图表和技术栈集成指南 |
+| 视觉设计与原型 | 根据预约、业务处理、阅读等任务确定页面结构，再选择层级、密度、字体和配色 |
+| 界面实现 | 沿用项目组件与主题，处理表单、数据表、焦点、输入法和异步请求状态 |
 | 移动端与桌面端 | 处理安全区、软键盘、触控区、系统返回、桌面窗口缩放与快捷键 |
-| 设计系统 | 整理语义化设计令牌、组件变体、状态和主题，并对照现有组件验证 |
+| 设计系统 | 导出起始配色，整理令牌、组件变体、主题和跨页面设计决策，并验证实际消费者 |
 | 交互动效 | 定义转场、手势和重复操作的行为，验证减少动态效果设置 |
 | 体验与无障碍审查 | 在实际入口复核主流程，按用户影响报告键盘、对比度、布局和反馈问题 |
 
@@ -67,7 +81,29 @@ npx skills add ../ui-design-toolkit --skill ui-design-toolkit
 检查键盘操作、错误提示、重试和窄屏布局，只交付可复现的问题和修复建议。
 ```
 
-Skill 随包提供六份指南。安装后的指南可离线读取，预览和验证使用项目现有的浏览器、模拟器或检查命令。[查看 SKILL.md](skills/ui-design-toolkit/SKILL.md)
+安装后的指南和知识条目可离线读取，预览和验证使用项目现有的浏览器、模拟器或检查命令。没有 Python 时，可以直接阅读相应 Markdown 指南。[查看 SKILL.md](skills/ui-design-toolkit/SKILL.md)
+
+## 离线检索与配色
+
+在本仓库根目录运行以下命令。安装后从其他目录使用时，将脚本路径替换为已安装 Skill 内的绝对路径。脚本需要 Python 3.9 或更新版本，使用标准库。
+
+```bash
+python skills/ui-design-toolkit/scripts/search.py "医疗预约 手机" --domain workflow
+python skills/ui-design-toolkit/scripts/search.py "中文输入法 回车" --domain component
+python skills/ui-design-toolkit/scripts/search.py "react-native" --domain stack --json
+python skills/ui-design-toolkit/scripts/palette.py neutral
+python skills/ui-design-toolkit/scripts/palette.py dark --format json
+```
+
+检索返回原始文件、匹配词和建议正文。没有合适条目时返回空结果。配色可输出 CSS 或 JSON，每次导出都会验证九组纯色 sRGB 对比度。实际透明度、组件状态、图片背景和焦点效果需要在界面中继续验证。所有工具只读取随包文件并输出到终端。[检索指南](skills/ui-design-toolkit/references/retrieval.md)
+
+## 项目验证
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+测试覆盖中英检索、无匹配查询、词边界、颜色对比度、跨目录执行和错误参数处理。[测试用例](tests/test_toolkit.py)
 
 ## 许可
 

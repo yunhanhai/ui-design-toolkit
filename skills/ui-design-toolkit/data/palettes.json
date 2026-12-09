@@ -1,0 +1,47 @@
+{
+  "neutral": {
+    "description": "Crisp neutral surfaces and a blue action for information-rich interfaces.",
+    "colors": {
+      "canvas": "#F8FAFC",
+      "surface": "#FFFFFF",
+      "text": "#0F172A",
+      "muted": "#475569",
+      "action": "#1D4ED8",
+      "on-action": "#FFFFFF",
+      "border": "#64748B",
+      "focus": "#1D4ED8",
+      "danger": "#B91C1C",
+      "on-danger": "#FFFFFF"
+    }
+  },
+  "warm": {
+    "description": "Warm paper surfaces and a restrained brown action for reading and editorial layouts.",
+    "colors": {
+      "canvas": "#F8F5EF",
+      "surface": "#FFFCF5",
+      "text": "#29251F",
+      "muted": "#62584A",
+      "action": "#7C3E21",
+      "on-action": "#FFFFFF",
+      "border": "#827362",
+      "focus": "#6B4423",
+      "danger": "#A1222C",
+      "on-danger": "#FFFFFF"
+    }
+  },
+  "dark": {
+    "description": "Dark surfaces with light action and focus colors for a supported dark theme.",
+    "colors": {
+      "canvas": "#0B1220",
+      "surface": "#152033",
+      "text": "#F1F5F9",
+      "muted": "#B7C4D6",
+      "action": "#93C5FD",
+      "on-action": "#102139",
+      "border": "#71829C",
+      "focus": "#FBBF24",
+      "danger": "#FCA5A5",
+      "on-danger": "#381616"
+    }
+  }
+}
