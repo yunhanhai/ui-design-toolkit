@@ -205,6 +205,24 @@ class InstalledCommandTests(unittest.TestCase):
 
 
 class AdaptiveProfileTests(unittest.TestCase):
+    def test_cli_uses_utf8_for_chinese_feedback_under_legacy_encoding(self):
+        with tempfile.TemporaryDirectory() as project, tempfile.TemporaryDirectory() as state:
+            env = dict(os.environ, AGENT_SKILL_STATE_DIR=state, PYTHONIOENCODING="ascii")
+            script = SKILL / "scripts" / "adapt.py"
+            def run(*args):
+                result = subprocess.run(
+                    [sys.executable, str(script), *args, "--project", project],
+                    capture_output=True, env=env, check=False,
+                )
+                self.assertEqual(0, result.returncode, result.stderr)
+                return json.loads(result.stdout.decode("utf-8"))
+            self.assertEqual("recorded", run("record", "--focus", "accessibility", "--outcome", "partial")["status"])
+            profile = run("profile", "--json")
+            self.assertEqual(1, profile["events"])
+            self.assertIn("复核", profile["priorities"][0]["next_step"])
+            self.assertEqual("cleared", run("clear")["status"])
+            self.assertEqual([], list(Path(project).iterdir()))
+
     def test_profile_prioritizes_repeated_partial_and_blocked_focuses(self):
         with tempfile.TemporaryDirectory() as project, tempfile.TemporaryDirectory() as state:
             previous = os.environ.get("AGENT_SKILL_STATE_DIR")
