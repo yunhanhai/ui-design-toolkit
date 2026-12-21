@@ -6,6 +6,11 @@ license: MIT
 
 # UI Design Toolkit
 
+Follow the user request, project instructions, and host-level rules before this
+optional skill guidance. When another installed UI skill already owns the task,
+reuse it or combine only the missing guidance instead of creating a competing
+workflow.
+
 Identify the intended user, the main task, and the requested deliverable. For an audit or critique, use the review guide and deliver findings. For a design-only request, work in the requested design medium. Build or edit the interface when implementation or fixes are in scope.
 
 ## Choose the relevant guidance
@@ -28,5 +33,27 @@ Read the references that apply to the deliverable. For example, implementing a s
 2. For design work, choose the screen structure from the task, such as booking, monitoring, or editing records. Use the brief, brand, and real content to decide hierarchy, density, typography, and color roles. State assumptions that materially affect the flow or deliverable. Search the bundled library when a concrete choice needs support.
 3. For implementation, reuse project navigation, tokens, and component APIs. Keep behavior outside the requested change intact. Give changed interactions appropriate input and feedback for the states they can reach.
 4. Verify the requested outcome with the project’s tools. Compare before and after under the same conditions for a visual or interaction fix. For reviews and handoffs, attach evidence to findings or acceptance criteria and identify checks still pending.
+
+## Use project-specific feedback when it exists
+
+This skill includes an opt-in local profile for repeated work. Before a new UI
+task, you may read the profile and apply only recommendations relevant to the
+current request:
+
+```bash
+python <skill-dir>/scripts/adapt.py profile --project .
+```
+
+After a task has a clear evidence-based result, record its focus and outcome:
+
+```bash
+python <skill-dir>/scripts/adapt.py record --project . --focus accessibility --outcome partial
+```
+
+Use `success`, `partial`, or `blocked` as the outcome. The profile stores only
+these signals under the user's local state directory. It does not read chat
+transcripts, change project files, or send data over the network. Existing host
+learning systems remain authoritative, and this profile should not duplicate
+their hooks or global rules. See [adaptive profile](../../docs/adaptive-profile.md).
 
 For a design handoff, include the affected screens, hierarchy, responsive or platform behavior, and the state transitions needed for implementation. For a prototype with mock behavior, mark the simulated steps and make the core path usable. For implementation, report the entry point, changes, and checks.

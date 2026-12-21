@@ -23,6 +23,7 @@ def load_script(name):
 
 retrieval = load_script("search")
 palette = load_script("palette")
+adapt = load_script("adapt")
 
 
 class RetrievalTests(unittest.TestCase):
@@ -202,6 +203,43 @@ class InstalledCommandTests(unittest.TestCase):
                     self.assertFalse(result.stdout)
             self.assertEqual([], list(Path(directory).iterdir()))
 
+
+class AdaptiveProfileTests(unittest.TestCase):
+    def test_profile_prioritizes_repeated_partial_and_blocked_focuses(self):
+        with tempfile.TemporaryDirectory() as project, tempfile.TemporaryDirectory() as state:
+            previous = os.environ.get("AGENT_SKILL_STATE_DIR")
+            os.environ["AGENT_SKILL_STATE_DIR"] = state
+            try:
+                adapt.record_feedback(project, ["visual"], "success", recorded_at="2026-01-01T00:00:00Z")
+                adapt.record_feedback(project, ["accessibility"], "partial", recorded_at="2026-01-02T00:00:00Z")
+                adapt.record_feedback(project, ["accessibility"], "blocked", recorded_at="2026-01-03T00:00:00Z")
+                profile = adapt.build_profile(project)
+            finally:
+                if previous is None:
+                    os.environ.pop("AGENT_SKILL_STATE_DIR", None)
+                else:
+                    os.environ["AGENT_SKILL_STATE_DIR"] = previous
+            self.assertEqual(3, profile["events"])
+            self.assertEqual("accessibility", profile["priorities"][0]["focus"])
+            self.assertEqual("references/audit.md", profile["priorities"][0]["reference"])
+            self.assertIn("下一步优先关注", adapt.format_profile(profile))
+
+    def test_profile_state_stays_outside_project_and_clear_is_explicit(self):
+        with tempfile.TemporaryDirectory() as project, tempfile.TemporaryDirectory() as state:
+            previous = os.environ.get("AGENT_SKILL_STATE_DIR")
+            os.environ["AGENT_SKILL_STATE_DIR"] = state
+            try:
+                result = adapt.record_feedback(project, ["a11y", "responsive"], "success")
+                self.assertTrue(Path(result["state_file"]).is_file())
+                self.assertEqual([], list(Path(project).iterdir()))
+                cleared = adapt.clear_feedback(project)
+                self.assertEqual("cleared", cleared["status"])
+                self.assertFalse(Path(cleared["state_file"]).exists())
+            finally:
+                if previous is None:
+                    os.environ.pop("AGENT_SKILL_STATE_DIR", None)
+                else:
+                    os.environ["AGENT_SKILL_STATE_DIR"] = previous
 
 if __name__ == "__main__":
     unittest.main()

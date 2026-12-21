@@ -27,6 +27,27 @@ New-Item -ItemType Junction -Path (Join-Path $skillRoot 'ui-design-toolkit') -Ta
 
 目录联接随本地源码更新。使用复制安装时，可以重新运行安装命令获取新版本。[Codex Skill 文档](https://developers.openai.com/codex/skills)
 
+### 在 Claude Code 中使用
+
+Claude Code 使用同一套 `SKILL.md` 结构，但本机的 `CLAUDE.md`、项目规则和已有 Skill 优先。你的环境若已有 `ui-ux-pro-max` 或 `frontend-design`，不要把本仓库覆盖安装到全局。建议只在需要中文检索、离线配色验证或本仓库审查参考的项目中安装并显式调用。
+
+在目标项目根目录运行：
+
+```bash
+npx skills add yunhanhai/ui-design-toolkit --skill ui-design-toolkit --agent claude-code
+```
+
+Windows 也可以建立项目级目录联接：
+
+```powershell
+$skillSource = (Resolve-Path -LiteralPath '.\skills\ui-design-toolkit').Path
+$skillRoot = Join-Path (Get-Location) '.claude\skills'
+New-Item -ItemType Directory -Path $skillRoot -Force | Out-Null
+New-Item -ItemType Junction -Path (Join-Path $skillRoot 'ui-design-toolkit') -Target $skillSource
+```
+
+新会话中显式输入 `$ui-design-toolkit`。不要修改 `~/.claude/CLAUDE.md`、`~/.claude/rules` 或 Claude Code 的学习 Hook 来安装本仓库。
+
 ### 在 WorkBuddy 中使用
 
 WorkBuddy 桌面端的用户级技能目录为 `~/.workbuddy/skills/`。复制完整的 `skills/ui-design-toolkit` 目录到这里，或在 Windows 仓库根目录建立目录联接。目录联接会跟随本地源码更新。
@@ -45,14 +66,14 @@ New-Item -ItemType Junction -Path (Join-Path $skillRoot 'ui-design-toolkit') -Ta
 在使用代理的项目目录运行以下命令。Codex 的项目级目录是 `.agents/skills/`。
 
 ```bash
-npx skills add yunhanhai/ui-design-toolkit --skill ui-design-toolkit
+npx skills add yunhanhai/ui-design-toolkit --skill ui-design-toolkit --agent codex
 ```
 
 也可以从 Gitee 克隆到同一父目录，再从本地安装。
 
 ```bash
 git clone https://gitee.com/yunhanhai/ui-design-toolkit.git ../ui-design-toolkit
-npx skills add ../ui-design-toolkit --skill ui-design-toolkit
+npx skills add ../ui-design-toolkit --skill ui-design-toolkit --agent codex
 ```
 
 ## 能做什么
@@ -94,6 +115,15 @@ python skills/ui-design-toolkit/scripts/search.py "react-native" --domain stack 
 python skills/ui-design-toolkit/scripts/palette.py neutral
 python skills/ui-design-toolkit/scripts/palette.py dark --format json
 ```
+
+长期在同一个项目中使用时，可以用本机自适应档案汇总明确的验收结果：
+
+```bash
+python skills/ui-design-toolkit/scripts/adapt.py profile --project .
+python skills/ui-design-toolkit/scripts/adapt.py record --project . --focus accessibility --outcome partial
+```
+
+它只保存任务焦点和结果，不采集聊天内容，不修改项目文件，也不向远端发送数据。[自适应档案说明](docs/adaptive-profile.md)
 
 检索返回原始文件、匹配词和建议正文。没有合适条目时返回空结果。配色可输出 CSS 或 JSON，每次导出都会验证九组纯色 sRGB 对比度。实际透明度、组件状态、图片背景和焦点效果需要在界面中继续验证。所有工具只读取随包文件并输出到终端。[检索指南](skills/ui-design-toolkit/references/retrieval.md)
 
