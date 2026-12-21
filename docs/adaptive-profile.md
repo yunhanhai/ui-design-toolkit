@@ -1,6 +1,6 @@
 # 项目自适应档案
 
-`scripts/adapt.py` 为重复使用 UI Design Toolkit 的项目保留一份本机档案。它根据明确记录的任务焦点和结果，提示下次应优先复核的 UI 风险。档案存放在用户状态目录，不进入 Git，也不联网。
+`scripts/adapt.py` 为重复使用 UI Design Toolkit 的项目保留一份本机档案。它根据明确记录的任务焦点和结果，提示下次应优先复核的 UI 风险。档案存放在用户指定的状态目录，不进入 Git，也不联网。Git 项目按 `origin` 远端地址的哈希定位档案，因此不同 worktree 会共享记录；没有远端时按本机项目路径定位。
 
 ## 与现有 Claude Code 配置的关系
 
@@ -30,7 +30,7 @@ python skills/ui-design-toolkit/scripts/adapt.py clear --project .
 - Windows：`%LOCALAPPDATA%\agent-skills\ui-design-toolkit\projects\`
 - macOS/Linux：`$XDG_STATE_HOME/agent-skills/ui-design-toolkit/projects/`，未设置时为 `~/.local/state/...`
 
-设置 `AGENT_SKILL_STATE_DIR` 可以使用其他本机目录。删除档案只需运行 `clear`，不会删除项目文件。
+Codex 可在 `config.toml` 的 `[shell_environment_policy.set]` 中将 `AGENT_SKILL_STATE_DIR` 指向集中状态根目录，例如 `D:\myTool\agent-skills\state`。脚本会在其下按 Skill 名和项目哈希分开保存。删除某项目档案只需运行 `clear`，不会删除项目文件。
 
 ## 适用边界
 

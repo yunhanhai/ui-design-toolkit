@@ -241,5 +241,30 @@ class AdaptiveProfileTests(unittest.TestCase):
                 else:
                     os.environ["AGENT_SKILL_STATE_DIR"] = previous
 
+    def test_worktrees_with_same_origin_share_profile(self):
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as state:
+            first = Path(root) / "first"
+            second = Path(root) / "second"
+            first.mkdir()
+            second.mkdir()
+            for project in (first, second):
+                subprocess.run(["git", "init", str(project)], check=True, capture_output=True)
+                subprocess.run(
+                    ["git", "-C", str(project), "remote", "add", "origin", "https://example.invalid/team/app.git"],
+                    check=True, capture_output=True,
+                )
+            previous = os.environ.get("AGENT_SKILL_STATE_DIR")
+            os.environ["AGENT_SKILL_STATE_DIR"] = state
+            try:
+                adapt.record_feedback(first, ["verification"], "partial")
+                profile = adapt.build_profile(second)
+            finally:
+                if previous is None:
+                    os.environ.pop("AGENT_SKILL_STATE_DIR", None)
+                else:
+                    os.environ["AGENT_SKILL_STATE_DIR"] = previous
+            self.assertEqual(1, profile["events"])
+            self.assertEqual(adapt.state_path(first), adapt.state_path(second))
+
 if __name__ == "__main__":
     unittest.main()

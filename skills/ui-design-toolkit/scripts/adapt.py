@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import os
+import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable
@@ -83,7 +84,24 @@ def project_path(value: str | os.PathLike[str]) -> Path:
 
 
 def project_id(project: Path) -> str:
-    return hashlib.sha256(str(project).encode("utf-8")).hexdigest()
+    identity = project_identity(project)
+    return hashlib.sha256(identity.encode("utf-8")).hexdigest()
+
+
+def project_identity(project: Path) -> str:
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(project), "remote", "get-url", "origin"],
+            check=False,
+            capture_output=True,
+            encoding="utf-8",
+            timeout=3,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        result = None
+    if result is not None and result.returncode == 0 and result.stdout.strip():
+        return f"remote:{result.stdout.strip()}"
+    return f"path:{project.resolve()}"
 
 
 def state_path(project: str | os.PathLike[str]) -> Path:
