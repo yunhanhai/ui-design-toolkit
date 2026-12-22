@@ -37,3 +37,9 @@ Check that parts and total share the same scope and time period. Explain exclusi
 Show the unit, scope, period, and denominator needed to interpret a value. Define the comparison behind a delta. Keep zero, unknown, missing, and stale data distinct. Show loading as a temporary state instead of a meaningful number.
 
 Test a changed filter, a partial dataset, delayed refresh, and a percentage with a zero denominator. Use a concise definition near the metric when its meaning is unfamiliar.
+
+## chart-resize | Resizing charts in fullscreen views · 全屏与图表尺寸
+<!-- tags: canvas resize resizing resizeobserver echarts fullscreen fullscreenchange full-screen reflow 大屏 看板缩放 退出全屏 全屏 图表缩放 图表尺寸 图表容器 画布溢出 容器变化 图表自适应 -->
+A chart can keep its old dimensions when its panel changes size without a window resize. Observe the chart host with `ResizeObserver`. After the layout settles and the panel has nonzero dimensions, call the chart library's resize method. Coalesce repeated notifications, avoid changing the observed panel's size in the callback, and disconnect the observer on teardown.
+
+Test a narrow panel, a wide panel, fullscreen entry and exit, then the original width again. Include a panel change at a fixed viewport. Compare the rendered plot surface with the intended content box in CSS pixels, allowing for padding and subpixel rounding. A high-density canvas can have a larger backing buffer. Check long values, labels, legends and controls for clipping after each transition.

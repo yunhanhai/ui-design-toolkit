@@ -71,6 +71,18 @@ class RetrievalTests(unittest.TestCase):
                 self.assertTrue(all(result["domain"] == domain for result in found))
                 self.assertTrue(all(result["matched_terms"] for result in found))
 
+    def test_chart_resize_guidance_is_retrievable_in_both_languages(self):
+        for query in ("大屏 全屏 图表缩放", "退出全屏后图表尺寸不对", "图表容器变化",
+                      "fullscreen chart resize", "ECharts ResizeObserver"):
+            with self.subTest(query=query):
+                hits = retrieval.search(query, "chart")
+                self.assertTrue(hits)
+                self.assertEqual("chart-resize", hits[0]["id"])
+                self.assertIn("ResizeObserver", hits[0]["guidance"])
+                self.assertIn("CSS pixels", hits[0]["guidance"])
+        self.assertEqual("chart-trend", retrieval.search("大屏时间序列趋势", "chart")[0]["id"])
+        self.assertEqual("metric-context", retrieval.search("全屏显示零值与缺失", "chart")[0]["id"])
+
     def test_unmatched_and_generic_queries_stay_empty(self):
         for query in ("quantum entanglement", "细胞有丝分裂", "UI design please", "未收录词条", ""):
             with self.subTest(query=query):
