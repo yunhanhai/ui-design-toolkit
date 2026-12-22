@@ -205,6 +205,80 @@ class InstalledCommandTests(unittest.TestCase):
 
 
 class AdaptiveProfileTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.project = Path(tmp.name)
+        key = "AGENT_SKILL_STATE_DIR"
+        if key in os.environ:
+            self.addCleanup(os.environ.__setitem__, key, os.environ[key])
+        else:
+            self.addCleanup(os.environ.pop, key, None)
+        os.environ[key] = str(self.project / "state")
+
+    def record(self, result, focus="verification"):
+        return adapt.record_feedback(self.project, [focus], result)["event"]
+
+    def profile(self):
+        return adapt.build_profile(self.project)
+
+    def test_decay_recovery_and_new_incident(self):
+        self.record("blocked")
+        self.record("partial")
+        first = self.profile()["priorities"][0]
+        self.assertTrue(first["repeated"])
+        self.assertIn("重复", adapt.format_profile(self.profile()))
+        self.record("success")
+        self.record("success", "visual")
+        self.assertLess(self.profile()["priorities"][0]["priority"], first["priority"])
+        self.record("success")
+        self.assertTrue(self.profile()["priorities"])
+        self.record("success")
+        self.assertEqual([], self.profile()["priorities"])
+        self.assertEqual(3, self.profile()["stable"][0]["success_streak"])
+        for _ in range(7):
+            self.record("success")
+        self.assertEqual(10, self.profile()["stable"][0]["success_streak"])
+        self.record("partial")
+        row = self.profile()["priorities"][0]
+        self.assertEqual(2, row["priority"])
+        self.assertFalse(row["repeated"])
+        self.assertEqual(2, row["partial"])
+
+    def test_legacy_versions_and_invalid_rows(self):
+        log = adapt.state_path(self.project)
+        log.parent.mkdir(parents=True)
+        old = {"version": 1, "skill": adapt.SKILL_NAME, "focus": ["verification"], "outcome": "partial"}
+        log.write_text(json.dumps(old) + '\ninvalid\n{"focus":[{}],"outcome":"success"}\n', encoding="utf-8")
+        new = self.record("success")
+        self.assertRegex(new["skill_version"], r"^[0-9a-f]{12}$")
+        profile = self.profile()
+        self.assertEqual(2, profile["events"])
+        self.assertEqual(2, profile["ignored_lines"])
+        self.assertEqual(["legacy", new["skill_version"]], [r["skill_version"] for r in profile["versions"]])
+        self.assertEqual(0, profile["versions"][0]["success"])
+        self.assertEqual(1, profile["versions"][1]["success"])
+        self.assertIn("版本", adapt.format_profile(profile))
+        self.assertNotIn(str(self.project), log.read_text(encoding="utf-8"))
+
+    def test_window_is_per_focus_and_preserves_all_time_counts(self):
+        for outcome in ["blocked"] + ["partial", "success"] * 3:
+            self.record(outcome)
+        row = self.profile()["priorities"][0]
+        self.assertEqual(1, row["blocked"])
+        self.assertEqual(0, row["recent_blocked"])
+        self.assertEqual(3, row["recent_partial"])
+        self.assertEqual(7, row["events"])
+
+    def test_version_compares_like_focuses_and_counts_each_task_once(self):
+        adapt.record_feedback(self.project, ["visual", "verification"], "success")
+        adapt.record_feedback(self.project, ["visual"], "blocked")
+        version, = self.profile()["versions"]
+        self.assertEqual(1, version["success"])
+        self.assertEqual(1, version["by_focus"]["visual"]["blocked"])
+        self.assertEqual(0, version["by_focus"]["verification"]["blocked"])
+        self.assertEqual(1, version["by_focus"]["verification"]["success"])
+
     def test_cli_uses_utf8_for_chinese_feedback_under_legacy_encoding(self):
         with tempfile.TemporaryDirectory() as project, tempfile.TemporaryDirectory() as state:
             env = dict(os.environ, AGENT_SKILL_STATE_DIR=state, PYTHONIOENCODING="ascii")

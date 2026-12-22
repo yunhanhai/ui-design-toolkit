@@ -36,24 +36,32 @@ Read the references that apply to the deliverable. For example, implementing a s
 
 ## Use project-specific feedback when it exists
 
-This skill includes an opt-in local profile for repeated work. Before a new UI
-task, you may read the profile and apply only recommendations relevant to the
-current request:
+When local feedback is enabled, read the project profile before a UI task.
+Apply only relevant reminders. If the profile is unavailable or damaged,
+continue the task without recording feedback.
 
 ```bash
 python <skill-dir>/scripts/adapt.py profile --project .
 ```
 
-After a task has a clear evidence-based result, record its focus and outcome:
+Record one outcome for the verified task. Use partial for unfinished checks
+and blocked for an external dependency. Skip discussions and opt-outs.
 
 ```bash
 python <skill-dir>/scripts/adapt.py record --project . --focus accessibility --outcome partial
 ```
 
-Use `success`, `partial`, or `blocked` as the outcome. The profile stores only
-these signals under the user's local state directory. It does not read chat
+Use `success`, `partial`, or `blocked` as the outcome. The local profile stores
+these signals, time and a fingerprint of the installed skill. It does not read chat
 transcripts, change project files, or send data over the network. Existing host
 learning systems remain authoritative, and this profile should not duplicate
 their hooks or global rules. See [adaptive profile](../../docs/adaptive-profile.md).
+
+Three consecutive successes on a focus retire its old warning. Use `profile --json`
+to compare the same focus across versions. Reproduce recurring issues with a
+sanitized example before changing shared guidance or tools. Add regression
+coverage for behavior changes and run `python -m unittest discover -s tests -v`
+from the toolkit repository. Check the diff for private data. Follow the user's
+authorization for commits and pushes.
 
 For a design handoff, include the affected screens, hierarchy, responsive or platform behavior, and the state transitions needed for implementation. For a prototype with mock behavior, mark the simulated steps and make the core path usable. For implementation, report the entry point, changes, and checks.

@@ -123,9 +123,9 @@ python skills/ui-design-toolkit/scripts/adapt.py profile --project .
 python skills/ui-design-toolkit/scripts/adapt.py record --project . --focus accessibility --outcome partial
 ```
 
-它只保存任务焦点和结果，不采集聊天内容，不修改项目文件，也不向远端发送数据。[自适应档案说明](docs/adaptive-profile.md)
+本机档案记录任务焦点、结果、时间和 Skill 版本指纹，不采集聊天内容，不改项目文件，不联网。各焦点按近期结果排序，连续 3 次成功后解除旧提醒。用 `profile --json` 查看各版本同类任务的计数。[自适应档案说明](docs/adaptive-profile.md)
 
-检索返回原始文件、匹配词和建议正文。没有合适条目时返回空结果。配色可输出 CSS 或 JSON，每次导出都会验证九组纯色 sRGB 对比度。实际透明度、组件状态、图片背景和焦点效果需要在界面中继续验证。所有工具只读取随包文件并输出到终端。[检索指南](skills/ui-design-toolkit/references/retrieval.md)
+检索返回原始文件、匹配词和建议正文。没有合适条目时返回空结果。配色可输出 CSS 或 JSON，每次导出都会验证九组纯色 sRGB 对比度。实际透明度、组件状态、图片背景和焦点效果需要在界面中继续验证。检索和配色工具只读取随包文件并输出到终端。[检索指南](skills/ui-design-toolkit/references/retrieval.md)
 
 ## 项目验证
 
@@ -133,7 +133,7 @@ python skills/ui-design-toolkit/scripts/adapt.py record --project . --focus acce
 python -m unittest discover -s tests -v
 ```
 
-测试覆盖中英检索、无匹配查询、词边界、颜色对比度、跨目录执行和错误参数处理。[测试用例](tests/test_toolkit.py)
+测试覆盖中英检索、无匹配查询、词边界、颜色对比度、跨目录执行、错误参数处理、档案恢复与版本统计。[测试用例](tests/test_toolkit.py)
 
 ## 许可
 

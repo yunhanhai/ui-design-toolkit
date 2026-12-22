@@ -1,8 +1,7 @@
 """Keep a small, local project profile for repeated UI work.
 
-The profile is deliberately opt-in and evidence based. It stores only task
-focuses and outcomes outside the repository, so it can be shared by Codex and
-Claude Code without adding personal conversation data to a project.
+The optional profile stores outcomes, focuses, timestamps and a skill fingerprint
+outside the repository. Hosts can share it without sharing conversation data.
 """
 
 from __future__ import annotations
@@ -20,6 +19,8 @@ from typing import Iterable
 
 SKILL_NAME = "ui-design-toolkit"
 STATE_VERSION = 1
+WINDOW = 6
+RECOVERY_STREAK = 3
 OUTCOMES = ("success", "partial", "blocked")
 
 FOCUS_RULES = {
@@ -132,6 +133,20 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
+def skill_version() -> str:
+    """Identify installed content, including copied skills without Git metadata."""
+    root = Path(__file__).resolve().parents[1]
+    files = [root / "SKILL.md"]
+    for directory, pattern in (("scripts", "*.py"), ("references", "*.md"), ("data", "*.json"), ("agents", "*.yaml")):
+        files.extend(sorted((root / directory).rglob(pattern)))
+    digest = hashlib.sha256()
+    for file in files:
+        if file.is_file() and not file.is_symlink():
+            digest.update(file.relative_to(root).as_posix().encode() + b"\0")
+            digest.update(file.read_bytes().replace(b"\r\n", b"\n") + b"\0")
+    return digest.hexdigest()[:12]
+
+
 def record_feedback(
     project: str | os.PathLike[str],
     focuses: Iterable[str],
@@ -148,6 +163,7 @@ def record_feedback(
     event = {
         "version": STATE_VERSION,
         "skill": SKILL_NAME,
+        "skill_version": skill_version(),
         "recorded_at": recorded_at or _utc_now(),
         "focus": focus,
         "outcome": outcome,
@@ -173,7 +189,12 @@ def _read_events(log: Path) -> tuple[list[dict], int]:
         if not isinstance(event, dict) or not isinstance(event.get("focus"), list):
             ignored += 1
             continue
-        if event.get("outcome") not in OUTCOMES:
+        if (event.get("outcome") not in OUTCOMES or event.get("skill", SKILL_NAME) != SKILL_NAME
+                or not event["focus"] or not all(isinstance(f, str) and f in FOCUS_RULES for f in event["focus"])):
+            ignored += 1
+            continue
+        version = event.get("skill_version", "legacy")
+        if not isinstance(version, str) or not version.isascii() or not version.isalnum() or len(version) > 32:
             ignored += 1
             continue
         events.append(event)
@@ -184,42 +205,50 @@ def build_profile(project: str | os.PathLike[str]) -> dict:
     path = project_path(project)
     log = state_path(path)
     events, ignored = _read_events(log)
-    stats = {
-        focus: {"events": 0, "success": 0, "partial": 0, "blocked": 0}
-        for focus in FOCUS_RULES
-    }
+    stats = {focus: [] for focus in FOCUS_RULES}
+    versions = {}
     for event in events:
         outcome = event["outcome"]
-        for focus in event["focus"]:
-            if focus not in stats:
-                continue
-            item = stats[focus]
-            item["events"] += 1
-            item[outcome] += 1
+        version = event.get("skill_version", "legacy")
+        counts = versions.setdefault(version, {**dict.fromkeys(OUTCOMES, 0), "by_focus": {}})
+        counts[outcome] += 1  # One task can cover several focuses.
+        for focus in dict.fromkeys(event["focus"]):
+            stats[focus].append(outcome)
+            counts["by_focus"].setdefault(focus, dict.fromkeys(OUTCOMES, 0))[outcome] += 1
 
     priorities = []
     stable = []
-    for focus, item in stats.items():
-        if not item["events"]:
+    for focus, history in stats.items():
+        if not history:
             continue
-        failures = item["partial"] + item["blocked"]
-        priority = item["blocked"] * 4 + item["partial"] * 2
+        streak = 0
+        recent = []
+        for outcome in history:
+            streak = streak + 1 if outcome == "success" else 0
+            recent.append(outcome)
+            if streak >= RECOVERY_STREAK:
+                recent.clear()  # A later regression starts a new incident.
+            elif len(recent) > WINDOW:
+                recent.pop(0)
+        weights = {"success": 0, "partial": 2, "blocked": 4}
+        score = sum(weights[value] * (WINDOW - age) for age, value in enumerate(reversed(recent)))
         row = {
-            "focus": focus,
-            "events": item["events"],
-            "success": item["success"],
-            "partial": item["partial"],
-            "blocked": item["blocked"],
-            "priority": round(priority, 2),
+            "focus": focus, "events": len(history),
+            **{value: history.count(value) for value in OUTCOMES},
+            "success_streak": streak,
+            "recent_partial": recent.count("partial"),
+            "recent_blocked": recent.count("blocked"),
+            "repeated": recent.count("partial") + recent.count("blocked") >= 2,
+            "priority": round(score / WINDOW, 2),
             "next_step": FOCUS_RULES[focus][0],
             "reference": FOCUS_RULES[focus][1],
         }
-        if failures:
+        if score:
             priorities.append(row)
-        elif item["success"] >= 2:
+        elif streak >= 2:
             stable.append(row)
-    priorities.sort(key=lambda item: (-item["priority"], -item["events"], item["focus"]))
-    stable.sort(key=lambda item: (-item["success"], item["focus"]))
+    priorities.sort(key=lambda item: (-item["priority"], -item["repeated"], item["focus"]))
+    stable.sort(key=lambda item: (-item["success_streak"], item["focus"]))
     return {
         "version": STATE_VERSION,
         "skill": SKILL_NAME,
@@ -227,6 +256,7 @@ def build_profile(project: str | os.PathLike[str]) -> dict:
         "state_file": str(log),
         "events": len(events),
         "ignored_lines": ignored,
+        "versions": [{"skill_version": key, **counts} for key, counts in versions.items()],
         "priorities": priorities[:3],
         "stable": stable[:3],
     }
@@ -239,6 +269,8 @@ def format_profile(profile: dict) -> str:
         f"已记录任务：{profile['events']}",
         "",
     ]
+    if profile["ignored_lines"]:
+        lines.append(f"忽略了 {profile['ignored_lines']} 行无效记录，请先检查档案。")
     if not profile["events"]:
         lines.append("还没有本地反馈。完成一次有明确证据的任务后，再记录 focus 和 outcome。")
         return "\n".join(lines)
@@ -246,7 +278,8 @@ def format_profile(profile: dict) -> str:
     if profile["priorities"]:
         for item in profile["priorities"]:
             lines.append(
-                f"- **{item['focus']}**：{item['blocked']} 次受阻，{item['partial']} 次部分完成。"
+                f"- **{item['focus']}** {'重复出现' if item['repeated'] else '近期'}"
+                f" {item['recent_blocked']} 次受阻，{item['recent_partial']} 次部分完成。"
                 f" {item['next_step']}。阅读 `{item['reference']}`。"
             )
     else:
@@ -254,9 +287,11 @@ def format_profile(profile: dict) -> str:
     if profile["stable"]:
         lines.extend(["", "## 已稳定信号"])
         for item in profile["stable"]:
-            lines.append(f"- **{item['focus']}**：连续记录 {item['success']} 次成功，仍需按当前任务复核。")
-    if profile["ignored_lines"]:
-        lines.extend(["", f"忽略了 {profile['ignored_lines']} 行无法解析的本地记录。"])
+            lines.append(f"- **{item['focus']}**：连续记录 {item['success_streak']} 次成功，仍需按当前任务复核。")
+    if len(profile["versions"]) > 1:
+        lines.extend(["", "## 各版本记录（成功 / 部分完成 / 受阻）"])
+        for row in profile["versions"]:
+            lines.append(f"- {row['skill_version']}  {row['success']} / {row['partial']} / {row['blocked']}")
     lines.extend(["", "这份档案只来自本机显式记录，不替代源码、项目规则或实际验收。"])
     return "\n".join(lines)
 
