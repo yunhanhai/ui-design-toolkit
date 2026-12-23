@@ -68,6 +68,12 @@ Identify what movement communicates and keep frequent actions interruptible. Pro
 
 Check rapid repeat input, transitions while focus moves, and reduced motion. For media, verify labels, keyboard controls, captions where required, and a useful loading or error state. [WCAG pause, stop, hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html)
 
+## image-gallery | Image gallery and cover preview · 图库、封面预览、图片加载失败
+<!-- tags: thumbnail lightbox reorder swipe swiper album loading 图片预览 查看大图 图集 相册 缩略图 多图 轮播图 封面 设为封面 图片占位 图片加载 -->
+Track the cover and the selected image by stable ID. Reorder the gallery, save and reopen it. Check that the cover and image order match the saved choices. If the cover is removed, show which image replaces it or prompt for a choice. At the upload limit, explain how to make room and keep existing items intact.
+
+Test an empty gallery, a single image, several images and an unavailable cover. Distinguish loading, failed and empty states. Open a later thumbnail, then repeat with an earlier image missing. If the viewer skips unavailable images, look up the selected ID in the filtered list and use its position as the starting index. Give controls accessible names, offer buttons alongside swipe or drag, and return focus to the invoking thumbnail or its nearest surviving neighbor on close.
+
 ## virtualized-list | Long lists and performance · 长列表与虚拟滚动
 <!-- tags: virtualization virtualized list performance render scroll focus 长列表 虚拟滚动 性能 渲染 -->
 Measure the visible slowdown before choosing virtualization. Account for variable row height, keyboard movement, focus on recycled items, and accessibility exposure. Prefer the component library's supported pattern when available.

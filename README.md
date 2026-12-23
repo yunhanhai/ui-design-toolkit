@@ -1,6 +1,6 @@
 # UI Design Toolkit
 
-面向 Codex、WorkBuddy、Claude Code 和 Cursor 的 UI Skill。从设计 brief、截图或现有代码出发，完成视觉方向、交互原型、界面实现或体验审查。内置 47 个中英关键词可检索条目和三套可导出的起始配色，按任务加载指南。
+面向 Codex、WorkBuddy、Claude Code 和 Cursor 的 UI Skill。从设计 brief、截图或现有代码出发，完成视觉方向、交互原型、界面实现或体验审查。内置 49 个中英关键词可检索条目和三套可导出的起始配色，按任务加载指南。
 
 An Agent Skill for designing, prototyping, building, and reviewing web, mobile, and desktop interfaces. It follows the Agent Skills format and works with project files and the preview tools already available to the agent.
 
@@ -37,16 +37,16 @@ Claude Code 使用同一套 `SKILL.md` 结构，但本机的 `CLAUDE.md`、项�
 npx skills add yunhanhai/ui-design-toolkit --skill ui-design-toolkit --agent claude-code
 ```
 
-Windows 也可以建立项目级目录联接：
+Windows 用户已克隆本仓库时，也可以从目标项目根目录建立项目级目录联接。示例假设两个仓库在同一父目录下，其他位置请调整第一行的路径。
 
 ```powershell
-$skillSource = (Resolve-Path -LiteralPath '.\skills\ui-design-toolkit').Path
+$skillSource = (Resolve-Path -LiteralPath '..\ui-design-toolkit\skills\ui-design-toolkit').Path
 $skillRoot = Join-Path (Get-Location) '.claude\skills'
 New-Item -ItemType Directory -Path $skillRoot -Force | Out-Null
 New-Item -ItemType Junction -Path (Join-Path $skillRoot 'ui-design-toolkit') -Target $skillSource
 ```
 
-新会话中显式输入 `$ui-design-toolkit`。不要修改 `~/.claude/CLAUDE.md`、`~/.claude/rules` 或 Claude Code 的学习 Hook 来安装本仓库。
+从目标项目打开 Claude Code，在新会话中输入 `/ui-design-toolkit 审查图库缩略图与大图是否一致`。项目级安装沿用现有的 `~/.claude/CLAUDE.md`、`~/.claude/rules` 和学习 Hook。
 
 ### 在 WorkBuddy 中使用
 
@@ -111,6 +111,7 @@ npx skills add ../ui-design-toolkit --skill ui-design-toolkit --agent codex
 ```bash
 python skills/ui-design-toolkit/scripts/search.py "医疗预约 手机" --domain workflow
 python skills/ui-design-toolkit/scripts/search.py "中文输入法 回车" --domain component
+python skills/ui-design-toolkit/scripts/search.py "图库 封面 图片预览" --domain component
 python skills/ui-design-toolkit/scripts/search.py "react-native" --domain stack --json
 python skills/ui-design-toolkit/scripts/palette.py neutral
 python skills/ui-design-toolkit/scripts/palette.py dark --format json

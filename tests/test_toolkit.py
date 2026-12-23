@@ -46,7 +46,12 @@ class RetrievalTests(unittest.TestCase):
             ("弹窗关闭焦点", "component", "modal-dialog"),
             ("search combobox suggestion", "component", "search-combobox"),
             ("异步筛选竞态", "component", "async-results"),
+            ("加载请求竞态", "component", "async-results"),
             ("stale request race", "component", "async-results"),
+            ("failed request", "component", "async-results"),
+            ("carousel pause", "component", "media-control"),
+            ("轮播暂停", "component", "media-control"),
+            ("轮播图暂停", "component", "media-control"),
             ("data table selection sort", "component", "data-table"),
             ("表格排序批量操作", "component", "data-table"),
             ("theme contrast dark", "visual", "semantic-color"),
@@ -82,6 +87,29 @@ class RetrievalTests(unittest.TestCase):
                 self.assertIn("CSS pixels", hits[0]["guidance"])
         self.assertEqual("chart-trend", retrieval.search("大屏时间序列趋势", "chart")[0]["id"])
         self.assertEqual("metric-context", retrieval.search("全屏显示零值与缺失", "chart")[0]["id"])
+
+    def test_gallery_preview_and_cover_order_in_both_languages(self):
+        queries = (
+            "图库 封面 图片预览", "图片加载失败", "轮播图查看大图", "相册调整顺序", "点击缩略图预览错位",
+            "image gallery reorder", "failed thumbnail preview", "lightbox", "gallery cover selection",
+            "image loading failed", "failed images",
+        )
+        for query in queries:
+            with self.subTest(query=query):
+                results = retrieval.search(query, "component")
+                self.assertTrue(results)
+                self.assertEqual("image-gallery", results[0]["id"])
+                guidance = results[0]["guidance"]
+                self.assertIn("stable ID", guidance)
+                self.assertIn("filtered list", guidance)
+                self.assertIn("unavailable", guidance)
+                self.assertIn("return focus", guidance)
+
+    def test_unrelated_failures_do_not_match_gallery(self):
+        for query in ("failed request", "failed upload", "failed form validation"):
+            with self.subTest(query=query):
+                results = retrieval.search(query, "component")
+                self.assertNotIn("image-gallery", [result["id"] for result in results])
 
     def test_unmatched_and_generic_queries_stay_empty(self):
         for query in ("quantum entanglement", "细胞有丝分裂", "UI design please", "未收录词条", ""):
